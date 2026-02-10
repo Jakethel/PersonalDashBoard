@@ -11,6 +11,8 @@ module.exports = mod;
 __turbopack_context__.s([
     "getSettings",
     ()=>getSettings,
+    "parseBinCSV",
+    ()=>parseBinCSV,
     "saveSettings",
     ()=>saveSettings,
     "updateBinSchedule",
@@ -66,6 +68,21 @@ function updateWeatherLocation(location) {
     const settings = getSettings();
     settings.weatherLocation = location;
     saveSettings(settings);
+}
+function parseBinCSV(csv) {
+    // Accepts CSV with columns: type,date
+    const lines = csv.trim().split('\n');
+    const bins = [];
+    for (const line of lines){
+        const [type, date] = line.split(',').map((s)=>s.trim());
+        if (type && date) {
+            bins.push({
+                type,
+                date
+            });
+        }
+    }
+    return bins;
 }
 }),
 "[project]/src/components/widgets/BinScheduleWidget.tsx [app-ssr] (ecmascript)", ((__turbopack_context__) => {

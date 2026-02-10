@@ -62,3 +62,16 @@ export function updateWeatherLocation(location: Settings['weatherLocation']): vo
     settings.weatherLocation = location;
     saveSettings(settings);
 }
+
+export function parseBinCSV(csv: string): { type: string; date: string }[] {
+    // Accepts CSV with columns: type,date
+    const lines = csv.trim().split('\n');
+    const bins: { type: string; date: string }[] = [];
+    for (const line of lines) {
+        const [type, date] = line.split(',').map(s => s.trim());
+        if (type && date) {
+            bins.push({ type, date });
+        }
+    }
+    return bins;
+}

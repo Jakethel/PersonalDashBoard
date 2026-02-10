@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
-import { getSettings, updateBinSchedule, updateIngredients, updateWeatherLocation } from '@/lib/settings';
+import { getSettings, updateBinSchedule, updateIngredients, updateWeatherLocation, parseBinCSV } from '@/lib/settings';
 import type { Settings } from '@/lib/settings';
 
 export default function SettingsPage() {
@@ -12,6 +12,8 @@ export default function SettingsPage() {
     const [newBinType, setNewBinType] = useState('');
     const [newBinDay, setNewBinDay] = useState('');
     const [newIngredient, setNewIngredient] = useState('');
+    const [csvText, setCsvText] = useState('');
+    const [csvError, setCsvError] = useState('');
 
     useEffect(() => {
         setIsMounted(true);
@@ -66,6 +68,31 @@ export default function SettingsPage() {
         setSettings(updated);
     };
 
+    const handleCSVUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (event) => {
+            const text = event.target?.result as string;
+            setCsvText(text);
+        };
+        reader.readAsText(file);
+    };
+
+    const handleCSVParse = () => {
+        try {
+            const bins = parseBinCSV(csvText);
+            if (!settings) return;
+            // Convert CSV bins to schedule format
+            const schedule = bins.map(bin => ({ type: bin.type, day: new Date(bin.date).toLocaleDateString('en-GB', { weekday: 'long' }) }));
+            const updated = { ...settings, binSchedule: schedule };
+            setSettings(updated);
+            setCsvError('');
+        } catch (err) {
+            setCsvError('Invalid CSV format.');
+        }
+    };
+
     if (!isMounted || !settings) {
         return <div className="min-h-screen p-8 text-center text-gray-400">Loading...</div>;
     }
@@ -94,6 +121,25 @@ export default function SettingsPage() {
                 <div className="widget-card mb-8">
                     <h2 className="widget-title">🗑️ Bin Schedule</h2>
                     <div className="space-y-6">
+                        {/* CSV Upload */}
+                        <div className="mb-6">
+                            <p className="text-gray-300 font-semibold mb-2">Upload Bin Schedule CSV</p>
+                            <input
+                                type="file"
+                                accept=".csv"
+                                onChange={handleCSVUpload}
+                                className="bg-white/10 border border-white/20 rounded-lg px-4 py-2 text-white focus:border-purple-400 focus:outline-none transition mb-2"
+                            />
+                            {csvText && (
+                                <button
+                                    onClick={handleCSVParse}
+                                    className="btn-primary mt-2"
+                                >
+                                    Parse & Update Bin Schedule
+                                </button>
+                            )}
+                            {csvError && <p className="text-red-400 mt-2">{csvError}</p>}
+                        </div>
                         {/* Current bins */}
                         <div>
                             <p className="text-gray-300 font-semibold mb-4">Current Schedule</p>
