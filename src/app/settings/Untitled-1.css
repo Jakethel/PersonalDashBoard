@@ -1,0 +1,18 @@
+/* src/app/globals.css */
+@import "tailwindcss";
+
+body {
+    @apply min-h-screen text-gray-100;
+    font-family: 'Segoe UI', 'Roboto', sans-serif;
+    background: url('/bg.jpg') no-repeat center center fixed;
+    background-size: cover;
+    position: relative;
+}
+
+#nature-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    background: linear-gradient(135deg, rgba(30, 30, 60, 0.7) 0%, rgba(60, 30, 60, 0.7) 100%);
+    pointer-events: none;
+}
